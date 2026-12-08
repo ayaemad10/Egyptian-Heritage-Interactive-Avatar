@@ -1,0 +1,282 @@
+[
+ {
+  "test": "load: both StrictMode mounts balanced, 1 live renderer",
+  "expected": "created - disposed == 1",
+  "actual": "created=2 disposed=1",
+  "result": "PASS",
+  "note": ""
+ },
+ {
+  "test": "load: female.glb fetched and is a valid GLB",
+  "expected": "a GLB >0.8 MB loaded",
+  "actual": "[{'url': '/avatars/female.glb', 'bytes': 821360}, {'url': '/avatars/female.glb', 'bytes': 821360}]",
+  "result": "PASS",
+  "note": ""
+ },
+ {
+  "test": "footer shows knowledge online + local voice",
+  "expected": "Knowledge: online / Voice: local voice",
+  "actual": "Knowledge: online | Voice: local voice | ↻ | New conversation",
+  "result": "PASS",
+  "note": ""
+ },
+ {
+  "test": "Arabic Q&A: displayed answer == real Zakera answer",
+  "expected": "identical text",
+  "actual": "2702 chars vs 2702",
+  "result": "PASS",
+  "note": ""
+ },
+ {
+  "test": "sources rendered from Zakera response",
+  "expected": "1 sources",
+  "actual": "1",
+  "result": "PASS",
+  "note": ""
+ },
+ {
+  "test": "exactly one audio source started for one answer",
+  "expected": "starts == 1, maxActive == 1",
+  "actual": "starts=1 maxActive=1",
+  "result": "PASS",
+  "note": ""
+ },
+ {
+  "test": "bytes decoded by the avatar == bytes returned by /tts",
+  "expected": "same SHA-256",
+  "actual": "decoded=['d846f4ee6d036b8120a9b5118c5f5a381d2e565f3ac0fd98587c13414c08b3b8'] served=d846f4ee6d036b81",
+  "result": "PASS",
+  "note": ""
+ },
+ {
+  "test": "audio goes through exactly one master GainNode",
+  "expected": "1 gain node",
+  "actual": "1",
+  "result": "PASS",
+  "note": ""
+ },
+ {
+  "test": "mouth stream moves while the clip plays (English speech fixture; renderer mocked)",
+  "expected": ">=15 active frames, >=4 distinct visemes",
+  "actual": "frames_in_window=197 active=135 visemes=['E', 'FF', 'I', 'O', 'PP', 'SS', 'TH', 'aa']",
+  "result": "PASS",
+  "note": ""
+ },
+ {
+  "test": "mouth starts near audio start and stops near its end",
+  "expected": "first active <= 600 ms after start; last active <= 600 ms before end",
+  "actual": "first_after_start_ms=5 last_before_end_ms=12",
+  "result": "PASS",
+  "note": ""
+ },
+ {
+  "test": "mouth returns to rest after the clip",
+  "expected": "all frames >600 ms after end are silent",
+  "actual": "64 frames, active=0",
+  "result": "PASS",
+  "note": ""
+ },
+ {
+  "test": "no console/page errors during the flow",
+  "expected": "none",
+  "actual": "[]",
+  "result": "PASS",
+  "note": ""
+ },
+ {
+  "test": "new question while speaking: previous audio stopped, never overlapped",
+  "expected": "maxActive == 1 and stop() called",
+  "actual": "maxActive=1 stops=1",
+  "result": "PASS",
+  "note": ""
+ },
+ {
+  "test": "mute drives master gain to 0",
+  "expected": "gain ~ 0",
+  "actual": "0",
+  "result": "PASS",
+  "note": ""
+ },
+ {
+  "test": "unmute restores the volume",
+  "expected": "gain ~ 0.9",
+  "actual": "0.9",
+  "result": "PASS",
+  "note": ""
+ },
+ {
+  "test": "volume slider sets the gain",
+  "expected": "gain ~ 0.3",
+  "actual": "0.3",
+  "result": "PASS",
+  "note": ""
+ },
+ {
+  "test": "avatar switch loads male.glb inside the same renderer/AudioContext",
+  "expected": "no new renderer or AudioContext",
+  "actual": "renderers created=2 (was 2) contexts=1",
+  "result": "PASS",
+  "note": ""
+ },
+ {
+  "test": "avatar switch stops current speech",
+  "expected": "no active source",
+  "actual": "0",
+  "result": "PASS",
+  "note": ""
+ },
+ {
+  "test": "double 'Listen' click never plays two sources at once",
+  "expected": "maxActive == 1",
+  "actual": "1",
+  "result": "PASS",
+  "note": ""
+ },
+ {
+  "test": "Stop button: idle, audio stopped, mouth at rest",
+  "expected": "state idle, active 0, last frames silent",
+  "actual": "state=idle active=0",
+  "result": "PASS",
+  "note": ""
+ },
+ {
+  "test": "unmount while speaking releases everything",
+  "expected": "all renderers disposed, all AudioContexts closed",
+  "actual": "disposed=2/2 contexts=['closed']",
+  "result": "PASS",
+  "note": "A closed AudioContext cannot play; the 'active' counter is not used because browsers do not fire 'ended' on teardown"
+ },
+ {
+  "test": "no console/page errors (overlap, mute, switch, stop, unmount)",
+  "expected": "none",
+  "actual": "[]",
+  "result": "PASS",
+  "note": ""
+ },
+ {
+  "test": "muted before speaking: gain 0 but mouth still animates",
+  "expected": "gain ~ 0, active frames > 0",
+  "actual": "gain=0 active_frames=21",
+  "result": "PASS",
+  "note": ""
+ },
+ {
+  "test": "browser-voice fallback is labelled approximate",
+  "expected": "note says mouth movement is approximate / not synchronised",
+  "actual": "Only the first part of the answer was read aloud; the full text is shown. The voice comes from the browser, so mouth movement is approximate and not synchronised with the sound.",
+  "result": "PASS",
+  "note": ""
+ },
+ {
+  "test": "fallback: no Web Audio clip is started (no real-audio claim), mouth animated approximately",
+  "expected": "starts == 0, active frames > 0",
+  "actual": "starts=0 active_frames=70",
+  "result": "PASS",
+  "note": ""
+ },
+ {
+  "test": "fallback: speaks once, returns to idle",
+  "expected": "speak() called once, idle",
+  "actual": "1",
+  "result": "PASS",
+  "note": ""
+ },
+ {
+  "test": "no voice anywhere: text shown, clear notice, idle",
+  "expected": "answer visible + 'no Arabic voice' note + idle",
+  "actual": "Only the first part of the answer was read aloud; the full text is shown. No Arabic voice ",
+  "result": "PASS",
+  "note": ""
+ },
+ {
+  "test": "backend unreachable -> clear error, nothing spoken",
+  "expected": "error text mentions port 8000; idle",
+  "actual": "Cannot reach the knowledge server. Make sure it is running on port 8000, then try again.",
+  "result": "PASS",
+  "note": ""
+ },
+ {
+  "test": "HTTP 503 (index not ready) -> specific message",
+  "expected": "mentions ingest.py",
+  "actual": "The knowledge index is not ready. Run ingest.py, then try again.",
+  "result": "PASS",
+  "note": ""
+ },
+ {
+  "test": "off-topic question: 'not documented' flag, no sources list",
+  "expected": "flag shown, 0 sources",
+  "actual": "No documented answer",
+  "result": "PASS",
+  "note": ""
+ },
+ {
+  "test": "mic start uses ar-EG for Arabic and shows live interim text",
+  "expected": "recognizer.lang == ar-EG; interim visible",
+  "actual": "['ar-EG']",
+  "result": "PASS",
+  "note": ""
+ },
+ {
+  "test": "recognised text lands in the editable box and is NOT auto-sent",
+  "expected": "textarea == transcript; no /chat request",
+  "actual": "ازاي بيعملوا المشبك الدمياطي؟",
+  "result": "PASS",
+  "note": ""
+ },
+ {
+  "test": "edited transcript is what gets sent",
+  "expected": "user bubble contains the edit",
+  "actual": "ازاي بيعملوا المشبك الدمياطي؟ وايه خاماته؟",
+  "result": "PASS",
+  "note": ""
+ },
+ {
+  "test": "mic start uses en-US for English",
+  "expected": "recognizer.lang == en-US",
+  "actual": "['en-US']",
+  "result": "PASS",
+  "note": ""
+ },
+ {
+  "test": "permission denied -> specific message, typing still works",
+  "expected": "denied message",
+  "actual": "Microphone permission was denied. Allow it in the browser settings or type your question.",
+  "result": "PASS",
+  "note": ""
+ },
+ {
+  "test": "browser without speech recognition -> clear message",
+  "expected": "unsupported message",
+  "actual": "This browser has no speech recognition. Use Chrome or Edge, or type your question.",
+  "result": "PASS",
+  "note": ""
+ },
+ {
+  "test": "English UI is LTR",
+  "expected": "html dir=ltr",
+  "actual": "ltr",
+  "result": "PASS",
+  "note": ""
+ },
+ {
+  "test": "Arabic UI is RTL",
+  "expected": "html dir=rtl, lang=ar",
+  "actual": "rtl",
+  "result": "PASS",
+  "note": ""
+ },
+ {
+  "test": "desktop: no horizontal overflow",
+  "expected": "scrollWidth <= clientWidth",
+  "actual": "True",
+  "result": "PASS",
+  "note": ""
+ },
+ {
+  "test": "mobile 390px: no horizontal overflow",
+  "expected": "scrollWidth <= clientWidth",
+  "actual": "True",
+  "result": "PASS",
+  "note": ""
+ }
+]

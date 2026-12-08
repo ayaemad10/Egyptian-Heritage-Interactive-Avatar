@@ -1,0 +1,212 @@
+[
+ {
+  "test": "opens directly into the chat (textarea + Send + mic visible)",
+  "expected": "textarea, .btn-send, .btn-mic visible",
+  "actual": "ok",
+  "result": "PASS"
+ },
+ {
+  "test": "no mandatory character gate",
+  "expected": "no .gate / .cards",
+  "actual": "0",
+  "result": "PASS"
+ },
+ {
+  "test": "selector inside the chat shows exactly the 3 characters with thumbnails",
+  "expected": "3 radios, 3 images",
+  "actual": "3/3",
+  "result": "PASS"
+ },
+ {
+  "test": "English names and subtitles on the cards",
+  "expected": "Uncle Abdelrahman / Hajja Fatma / Youssef",
+  "actual": "['Uncle Abdelrahman', 'Hajja Fatma', 'Youssef'] ['The Traditional Egyptian Craftsman', 'The Egyptian Craftswoman', 'Egyptian Heritage Researcher']",
+  "result": "PASS"
+ },
+ {
+  "test": "three cards have equal height and identical portrait size",
+  "expected": "equal",
+  "actual": "[105, 105, 105] ['70x70', '70x70', '70x70']",
+  "result": "PASS"
+ },
+ {
+  "test": "all three thumbnails load",
+  "expected": "naturalWidth > 0",
+  "actual": "[True, True, True]",
+  "result": "PASS"
+ },
+ {
+  "test": "stop / mute / volume present",
+  "expected": "buttons present",
+  "actual": "ok",
+  "result": "PASS"
+ },
+ {
+  "test": "select character A inside chat updates the avatar immediately",
+  "expected": "egyptian_craftsman",
+  "actual": "egyptian_craftsman",
+  "result": "PASS"
+ },
+ {
+  "test": "select character B inside chat updates the avatar immediately",
+  "expected": "egyptian_craftswoman",
+  "actual": "egyptian_craftswoman",
+  "result": "PASS"
+ },
+ {
+  "test": "select character C inside chat updates the avatar immediately",
+  "expected": "egyptian_historian",
+  "actual": "egyptian_historian",
+  "result": "PASS"
+ },
+ {
+  "test": "each selection loads that character's own model",
+  "expected": "3 distinct GLBs",
+  "actual": "['/avatars/characters/egyptian_craftsman/assets/standin.glb', '/avatars/characters/egyptian_craftswoman/assets/standin.glb', '/avatars/characters/egyptian_historian/assets/standin.glb']",
+  "result": "PASS"
+ },
+ {
+  "test": "no console errors",
+  "expected": "none",
+  "actual": "[]",
+  "result": "PASS"
+ },
+ {
+  "test": "displayed answer == Zakera's own answer (character does not alter it)",
+  "expected": "identical",
+  "actual": "2702 vs 2702",
+  "result": "PASS"
+ },
+ {
+  "test": "/chat body carries no character (answer is character-independent)",
+  "expected": "no 'character' key",
+  "actual": "[{'question': 'ازاي بيعملوا المشبك الدمياطي؟', 'session_id': 'c9434db6-6bfa-44a5-adbb-c0ec423a80b7', 'language': 'auto', 'character': None}]",
+  "result": "PASS"
+ },
+ {
+  "test": "/tts requests name the selected character (no voice ids in the page)",
+  "expected": "{craftsman}, voice_id null",
+  "actual": "{'egyptian_craftsman'}",
+  "result": "PASS"
+ },
+ {
+  "test": "every chunk requested exactly once; spoken words are a subset of the displayed words (nothing repeated or invented, citation labels dropped). Playback order is by chunk index; /tts arrival order is not asserted because up to 3 chunks are synthesised concurrently",
+  "expected": "no duplicate chunk, no extra words, >= 97% covered",
+  "actual": "chunks=16 spoken=466 shown=470",
+  "result": "PASS"
+ },
+ {
+  "test": "audio chunks are scheduled gapless on the audio clock",
+  "expected": "each chunk starts <= 20 ms after the previous ends; zero audible overlaps",
+  "actual": "chunks=16 gaps_ms=[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0] audible_overlaps=0",
+  "result": "PASS"
+ },
+ {
+  "test": "mouth moves during playback and is neutral after the last chunk",
+  "expected": "active frames > 0; all frames 700 ms after the end silent",
+  "actual": "active=1569 tail=77 tail_active=0",
+  "result": "PASS"
+ },
+ {
+  "test": "changing character changes the requested voice profile",
+  "expected": "all /tts for B name craftswoman",
+  "actual": "{'egyptian_craftswoman'}",
+  "result": "PASS"
+ },
+ {
+  "test": "history kept after switching (2 questions + 2 answers)",
+  "expected": "2 user, 2 assistant",
+  "actual": "2/2",
+  "result": "PASS"
+ },
+ {
+  "test": "same RAG session id across the character change",
+  "expected": "one session id",
+  "actual": "[{'question': 'ايه الحرف اللي في دمياط؟', 'session_id': 'c9434db6-6bfa-44a5-adbb-c0ec423a80b7', 'language': 'auto', 'character': None}]",
+  "result": "PASS"
+ },
+ {
+  "test": "no browser speechSynthesis used",
+  "expected": "0 calls",
+  "actual": "0",
+  "result": "PASS"
+ },
+ {
+  "test": "no console errors",
+  "expected": "none",
+  "actual": "[]",
+  "result": "PASS"
+ },
+ {
+  "test": "Stop: idle, no active source, no later chunk plays, mouth neutral",
+  "expected": "idle, active 0, starts unchanged, last frames silent",
+  "actual": "active=0 starts=3/3",
+  "result": "PASS"
+ },
+ {
+  "test": "double replay never overlaps audibly",
+  "expected": "0 audible overlaps",
+  "actual": "0",
+  "result": "PASS"
+ },
+ {
+  "test": "switching character mid-speech stops audio and no stale chunk of the old voice plays afterwards",
+  "expected": "active 0, no new starts after the switch",
+  "actual": "active=0 starts=9/9",
+  "result": "PASS"
+ },
+ {
+  "test": "replay after the switch uses the NEW character's voice",
+  "expected": "craftsman -> historian",
+  "actual": "{'egyptian_historian'}",
+  "result": "PASS"
+ },
+ {
+  "test": "TTS down: answer text shown, failure announced, Retry voice offered",
+  "expected": "msg + .note-error + retry button",
+  "actual": "The voice service is online, but it has no Arabic provider configured. Retry voice",
+  "result": "PASS"
+ },
+ {
+  "test": "TTS down: NO approximate mouth animation, NO browser voice, no audio clip",
+  "expected": "0 active frames, 0 synth calls, 0 clips",
+  "actual": "active=0 synth=0",
+  "result": "PASS"
+ },
+ {
+  "test": "Retry voice speaks the same answer once the service is back",
+  "expected": "state speaking",
+  "actual": "speaking",
+  "result": "PASS"
+ },
+ {
+  "test": "Arabic UI is RTL",
+  "expected": "rtl/ar",
+  "actual": "['rtl', 'ar']",
+  "result": "PASS"
+ },
+ {
+  "test": "Arabic names and subtitles on the cards",
+  "expected": "عم عبد الرحمن / الحاجة فاطمة / يوسف",
+  "actual": "['عم عبد الرحمن', 'الحاجة فاطمة', 'يوسف'] ['الحرفي المصري الأصيل', 'الحرفية المصرية', 'الباحث الجامعي في التراث المصري']",
+  "result": "PASS"
+ },
+ {
+  "test": "saved character survives a reload (no selection screen)",
+  "expected": "egyptian_historian",
+  "actual": "egyptian_historian",
+  "result": "PASS"
+ },
+ {
+  "test": "English UI is LTR",
+  "expected": "ltr",
+  "actual": "ltr",
+  "result": "PASS"
+ },
+ {
+  "test": "mobile: no horizontal overflow, chat + selector reachable",
+  "expected": "true",
+  "actual": "True",
+  "result": "PASS"
+ }
+]
