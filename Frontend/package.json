@@ -1,0 +1,34 @@
+{
+  "name": "zakera-avatar-frontend",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5173 --strictPort",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 5173",
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test src/services/speechText.test.ts src/services/tts.test.ts src/services/conversations.test.ts src/services/contracts.test.ts src/data/characters.test.ts",
+    "inspect:glb": "node scripts/inspect-glb.mjs"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "three": "^0.186.0"
+  },
+  "devDependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@types/node": "^24.0.0",
+    "@types/react": "^18.3.11",
+    "@types/react-dom": "^18.3.0",
+    "@types/three": "^0.186.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "meshoptimizer": "^1.3.0",
+    "typescript": "~5.6.2",
+    "vite": "^5.4.9"
+  }
+}
