@@ -1,0 +1,190 @@
+{
+ "results": [
+  {
+   "test": "backend: real index loaded",
+   "result": "PASS",
+   "detail": "{'status': 'ok', 'ready': True, 'chunks': 540, 'llm': 'none', 'embeddings': 'tfidf', 'last_indexed': None, 'last_error': None, 'data_mtime': None}"
+  },
+  {
+   "test": "tts: service up with the TEST-TONE provider only (not speech)",
+   "result": "PASS",
+   "detail": "[{'id': 'testtone', 'available': True, 'detail': 'test-only sine tone, not speech', 'languages': ['ar', 'en']}]"
+  },
+  {
+   "test": "gate: exactly three character cards (EN names)",
+   "result": "PASS",
+   "detail": "['The Egyptian Craftsman', 'The Egyptian Craftswoman', 'The Egyptian Historian']"
+  },
+  {
+   "test": "gate: character ids",
+   "result": "PASS",
+   "detail": "['egyptian_craftsman', 'egyptian_craftswoman', 'egyptian_historian']"
+  },
+  {
+   "test": "gate: models not delivered -> every card says 'stand-in' (no false 'original')",
+   "result": "PASS",
+   "detail": "['Temporary stand-in model', 'Temporary stand-in model', 'Temporary stand-in model']"
+  },
+  {
+   "test": "gate: each card has portrait, arabic alt name, specialty, personality, voice line, select button",
+   "result": "PASS",
+   "detail": ""
+  },
+  {
+   "test": "gate: no Pharaoh / Queen anywhere",
+   "result": "PASS",
+   "detail": ""
+  },
+  {
+   "test": "gate: Arabic UI is RTL with the Arabic names",
+   "result": "PASS",
+   "detail": "['عم الحرفي', 'الحرفية المصرية', 'الباحث المصري']"
+  },
+  {
+   "test": "stage: craftsman selected, one WebGL canvas, stand-in warning visible",
+   "result": "PASS",
+   "detail": "1"
+  },
+  {
+   "test": "chat: Arabic answer from the real index",
+   "result": "PASS",
+   "detail": "أقرب ما وُجد في قاعدة البيانات:\n\n[1] الفخار اليدوي — تعريف الحرفة ومنتجاتها\n[تعر"
+  },
+  {
+   "test": "chat: sources attached to the answer",
+   "result": "PASS",
+   "detail": "1"
+  },
+  {
+   "test": "sources: expandable, shows title/publisher/date",
+   "result": "PASS",
+   "detail": "Sources (3) · 6 references\n\nA documented answer was found\n\nمن روح مصر.. صناعة الفخار.. إبداع مصري تراثي عبر العصور\nPublisher\nالوثائقية - AlWathaeqya\nURL\nOpen so"
+  },
+  {
+   "test": "chat: answer presented by the selected character",
+   "result": "PASS",
+   "detail": "Presented by The Egyptian Craftsman"
+  },
+  {
+   "test": "tts: request carries character + language, no provider voice id from the page",
+   "result": "PASS",
+   "detail": "[{'text': 'أقرب ما وُجد في قاعدة البيانات: الفخار اليدوي، تعريف الحرفة ومنتجاتها. اسم الحرفة وأسماؤها المحلية: الفخار و تشكيل الطين والخزف.', 'language': 'ar', 'voice_id': None, 'gender': 'male', 'character': 'egyptian_craftsman'}]"
+  },
+  {
+   "test": "chat: request carries character + language policy",
+   "result": "PASS",
+   "detail": "{'question': 'احكيلي عن صناعة الفخار في مصر', 'session_id': '06cb1435-0f94-4f9d-a71f-ee0660a170f0', 'language': 'auto', 'character': 'egyptian_craftsman'}"
+  },
+  {
+   "test": "history: conversation persisted (title from first question, 2 messages, sources kept)",
+   "result": "PASS",
+   "detail": "احكيلي عن صناعة الفخار في مصر"
+  },
+  {
+   "test": "switch: same conversation id, messages preserved, none duplicated, no new /chat call",
+   "result": "PASS",
+   "detail": ""
+  },
+  {
+   "test": "switch: still a single WebGL canvas (one renderer, old model disposed by the engine)",
+   "result": "PASS",
+   "detail": "1"
+  },
+  {
+   "test": "switch: state is idle (previous audio stopped)",
+   "result": "PASS",
+   "detail": ""
+  },
+  {
+   "test": "english: no LLM configured -> honest limitation in English, no sources, nothing invented",
+   "result": "PASS",
+   "detail": "Presented by The Egyptian Historian\n\nNote: this answer is not available in this language right now.\n"
+  },
+  {
+   "test": "english: flagged as a limitation (not 'documented')",
+   "result": "PASS",
+   "detail": ""
+  },
+  {
+   "test": "english: TTS asked for the English voice of the historian",
+   "result": "PASS",
+   "detail": "[{'text': 'Please ask in Arabic, or ask the administrator to configure an LLM provider (see backend-zakera/.env.example). Nothing was invented.', 'language': 'en', 'voice_id': None, 'gender': 'male', 'character': 'egyptian_historian'}]"
+  },
+  {
+   "test": "language: explicit answer language is sent and UI language/conversation are unchanged",
+   "result": "PASS",
+   "detail": "{'question': 'ما هي الحرف الموجودة في دمياط؟', 'session_id': '06cb1435-0f94-4f9d-a71f-ee0660a170f0', 'language': 'ar', 'character': 'egyptian_historian'}"
+  },
+  {
+   "test": "reload: conversation restored with all messages (6) after choosing another character",
+   "result": "PASS",
+   "detail": "6"
+  },
+  {
+   "test": "history: new conversation starts empty; previous one stays in the list",
+   "result": "PASS",
+   "detail": "2"
+  },
+  {
+   "test": "history: previous conversation can be restored",
+   "result": "PASS",
+   "detail": ""
+  },
+  {
+   "test": "tts down: the answer is still shown as text and an honest note appears (no silent substitute)",
+   "result": "PASS",
+   "detail": "Could not generate audio. The answer is shown as text. (unreachable) No Arabic voice is available on this device, so the answer is shown as text only. See the voice section of the README."
+  },
+  {
+   "test": "backend down: error message with a retry button",
+   "result": "PASS",
+   "detail": "The knowledge server is running, but the browser blocked the request (CORS). Open the app at http://127.0.0.1:5173 or add this page's origin to ZAKERA_ALLOWED_ORIGINS.\n\nTry again"
+  },
+  {
+   "test": "retry: question is not duplicated",
+   "result": "PASS",
+   "detail": "5"
+  },
+  {
+   "test": "security: no javascript: links in the DOM",
+   "result": "PASS",
+   "detail": ""
+  },
+  {
+   "test": "storage: corrupted LocalStorage -> app starts with a fresh conversation",
+   "result": "PASS",
+   "detail": ""
+  },
+  {
+   "test": "console: no page errors",
+   "result": "PASS",
+   "detail": "[]"
+  },
+  {
+   "test": "responsive/desktop: gate has no horizontal overflow",
+   "result": "PASS",
+   "detail": "0"
+  },
+  {
+   "test": "responsive/desktop: stage + chat + composer + mic usable, no horizontal overflow",
+   "result": "PASS",
+   "detail": "(0, True)"
+  },
+  {
+   "test": "responsive/tablet: gate has no horizontal overflow",
+   "result": "PASS",
+   "detail": "0"
+  },
+  {
+   "test": "responsive/tablet: stage + chat + composer + mic usable, no horizontal overflow",
+   "result": "PASS",
+   "detail": "(0, True)"
+  }
+ ],
+ "not_covered": [
+  "real speech audio (Arabic/English)",
+  "real microphone",
+  "real LLM",
+  "original character GLBs"
+ ]
+}

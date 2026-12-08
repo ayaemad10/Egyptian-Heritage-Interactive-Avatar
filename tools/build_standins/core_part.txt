@@ -1,0 +1,96 @@
+for (const [tag, C] of Object.entries(CHARS)) {
+  if (only && only !== tag) continue;
+  const doc = await io.read(`${SRC}/${C.src}.glb`);
+  const root = doc.getRoot();
+  const skin = root.listSkins()[0];
+  const joints = skin.listJoints();
+  const jn = joints.map((j) => j.getName());
+  const J = (name) => joints[jn.indexOf(name)];
+  const ibmA = skin.getInverseBindMatrices();
+  const ibm0 = []; ibmA.getElement(0, ibm0);
+  const G = mul(joints[0].getWorldMatrix(), ibm0);       // mesh space -> metres (Y up, +Z front)
+  const meshNode = root.listNodes().find((n) => n.getMesh());
+  const mesh = meshNode.getMesh();
+  const targetNames = mesh.getExtras().targetNames;
+  const jpos = (name) => { const w = J(name).getWorldMatrix(); return [w[12], w[13], w[14]]; };
+
+  // ---- world-space vertex cloud with dominant joint
+  const V = []; const TRI = [];
+  let vbase = 0;
+  for (const p of mesh.listPrimitives()) {
+    const P = p.getAttribute('POSITION'), JJ = p.getAttribute('JOINTS_0'), W = p.getAttribute('WEIGHTS_0'), IDX = p.getIndices();
+    for (let i = 0; i < P.getCount(); i++) {
+      const j = JJ.getElement(i, []), w = W.getElement(i, []);
+      let b = 0; for (let c = 1; c < 4; c++) if (w[c] > w[b]) b = c;
+      V.push({ p: apply(G, P.getElement(i, [])), dom: jn[j[b]] });
+    }
+    for (let t = 0; t < IDX.getCount(); t += 3) TRI.push([vbase + IDX.getScalar(t), vbase + IDX.getScalar(t + 1), vbase + IDX.getScalar(t + 2)]);
+    vbase += P.getCount();
+  }
+
+  // ---- landmarks
+  const eyeY = jpos('Bip01_LEye')[1], eyeZ = jpos('Bip01_LEye')[2];
+  const cz = eyeZ - 0.055;                                     // skull centre (only used as the polar origin)
+  const headTop = Math.max(...V.filter((v) => v.p[1] > 1.55).map((v) => v.p[1]));
+  const yFront = eyeY + C.edgeAboveEye;
+  const yEar = eyeY - 0.046;
+  const yNape = 1.445;
+  console.log(`\n=== ${tag}: eyeY ${eyeY.toFixed(3)} eyeZ ${eyeZ.toFixed(3)} headTop ${headTop.toFixed(3)} frontEdge ${yFront.toFixed(3)}`);
+
+  // ---- polar radius table of the head (skin + hair), used to fit the cap
+  const NPHI = 72, Y0 = 1.40, DY = 0.01, NY = 36;
+  const T = Array.from({ length: NY }, () => new Float32Array(NPHI).fill(0));
+  const cloud = V.filter((v) => v.p[1] >= 1.40 && v.p[1] <= 1.75 && v.dom !== 'Bip01_Spine2' && v.dom !== 'Bip01_Spine1' && !/Clavicle|Arm/.test(v.dom));
+  for (const v of cloud) {
+    const x = v.p[0], z = v.p[2] - cz; const phi = Math.atan2(x, z); const r = Math.hypot(x, z);
+    const iy = Math.round((v.p[1] - Y0) / DY); if (iy < 0 || iy >= NY) continue;
+    const ip = ((Math.round(((phi + Math.PI) / (2 * Math.PI)) * NPHI) % NPHI) + NPHI) % NPHI;
+    for (let d = -1; d <= 1; d++) { const k = (ip + d + NPHI) % NPHI; T[iy][k] = Math.max(T[iy][k], r); }
+  }
+  // fill gaps vertically/horizontally, then smooth but never below the raw max
+  const raw = T.map((r) => Float32Array.from(r));
+  for (let pass = 0; pass < 6; pass++) for (let iy = 0; iy < NY; iy++) for (let ip = 0; ip < NPHI; ip++) {
+    if (T[iy][ip] === 0) {
+      const nb = [T[iy][(ip + 1) % NPHI], T[iy][(ip + NPHI - 1) % NPHI], iy > 0 ? T[iy - 1][ip] : 0, iy < NY - 1 ? T[iy + 1][ip] : 0].filter((x) => x > 0);
+      if (nb.length) T[iy][ip] = nb.reduce((a, b) => a + b, 0) / nb.length;
+    }
+  }
+  for (let pass = 0; pass < 3; pass++) {
+    const S = T.map((r) => Float32Array.from(r));
+    for (let iy = 0; iy < NY; iy++) for (let ip = 0; ip < NPHI; ip++) {
+      let s = 0, c = 0;
+      for (let dy = -1; dy <= 1; dy++) for (let dp = -1; dp <= 1; dp++) { const y = iy + dy; if (y < 0 || y >= NY) continue; const v = S[y][(ip + dp + NPHI) % NPHI]; if (v > 0) { s += v; c++; } }
+      if (c) T[iy][ip] = Math.max(s / c, raw[iy][ip]);
+    }
+  }
+  const Rtab = (phi, y) => {
+    const fy = clamp((y - Y0) / DY, 0, NY - 1.001), iy = Math.floor(fy), ty = fy - iy;
+    const fp = ((phi + Math.PI) / (2 * Math.PI)) * NPHI, ip = Math.floor(fp), tp = fp - ip;
+    const g = (a, b) => T[a][((b % NPHI) + NPHI) % NPHI];
+    return lerp(lerp(g(iy, ip), g(iy, ip + 1), tp), lerp(g(iy + 1, ip), g(iy + 1, ip + 1), tp), ty);
+  };
+  const headHW = (y) => { let m = 0; for (const v of cloud) if (Math.abs(v.p[1] - y) < 0.012 && Math.abs(v.p[2] - cz) < 0.06) m = Math.max(m, Math.abs(v.p[0])); return m; };
+
+  // ---- cap edge profile (|phi|): forehead band -> in front of the ear -> nape
+  const edgeY = (phi) => {
+    const a = Math.abs(phi) * 180 / Math.PI;
+    const toEar = smooth(48, 84, a);
+    const toNape = smooth(95, 140, a);
+    return lerp(lerp(yFront, yEar, toEar), yNape, toNape);
+  };
+  const NCOL = 120, NROW = 22;
+  const yTop = headTop + 0.014;
+  const capPoint = (phi, t) => {
+    const ye = edgeY(phi);
+    const y = lerp(ye, yTop, t);
+    const sp = Math.sin(phi);
+    let m = C.capMargin + 0.011 * sp * sp * (1 - smooth(0, 0.5, t)) + 0.004 * smooth(0.0, 1.0, t) * (1 - sp * sp);
+    let r = Rtab(phi, Math.min(y, headTop - 0.004)) + m;
+    const k = clamp((y - (headTop - 0.012)) / 0.026, 0, 1); r *= Math.sqrt(Math.max(0, 1 - k * k));
+    return [r * Math.sin(phi), y, cz + r * Math.cos(phi)];
+  };
+  const cap = grid(NCOL, NROW, (u, v) => {
+    const phi = u * Math.PI * 2 - Math.PI;
+    return { p: capPoint(phi, v), uv: [u, v] };
+  }, true);
+

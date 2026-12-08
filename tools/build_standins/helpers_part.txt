@@ -1,0 +1,125 @@
+// Builds the Egyptian queen / king GLBs from the Rocketbox female / male avatars.
+// Everything added here is real geometry (cap, lappets, collar, uraeus, armlets, beard); the original skinned
+// mesh, skeleton and all 67 morph targets are left untouched except for the two texture atlases.
+import { io, mul, apply } from './lib.mjs';
+import { EXTMeshoptCompression } from '@gltf-transform/extensions';
+import { MeshoptEncoder } from 'meshoptimizer';
+import fs from 'fs';
+
+await MeshoptEncoder.ready;
+io.registerDependencies({ 'meshopt.encoder': MeshoptEncoder });
+
+const SRC = '/home/claude/work/app/frontend/public/avatars';
+const BUILD = '/home/claude/build';
+const only = process.argv[2];
+
+// ------------------------------------------------------------------ small math
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+const scl = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const len = (a) => Math.hypot(a[0], a[1], a[2]);
+const norm = (a) => { const l = len(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, t) => a + (b - a) * t;
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+
+function invert(m) {
+  const inv = new Array(16);
+  inv[0] = m[5] * m[10] * m[15] - m[5] * m[11] * m[14] - m[9] * m[6] * m[15] + m[9] * m[7] * m[14] + m[13] * m[6] * m[11] - m[13] * m[7] * m[10];
+  inv[4] = -m[4] * m[10] * m[15] + m[4] * m[11] * m[14] + m[8] * m[6] * m[15] - m[8] * m[7] * m[14] - m[12] * m[6] * m[11] + m[12] * m[7] * m[10];
+  inv[8] = m[4] * m[9] * m[15] - m[4] * m[11] * m[13] - m[8] * m[5] * m[15] + m[8] * m[7] * m[13] + m[12] * m[5] * m[11] - m[12] * m[7] * m[9];
+  inv[12] = -m[4] * m[9] * m[14] + m[4] * m[10] * m[13] + m[8] * m[5] * m[14] - m[8] * m[6] * m[13] - m[12] * m[5] * m[10] + m[12] * m[6] * m[9];
+  inv[1] = -m[1] * m[10] * m[15] + m[1] * m[11] * m[14] + m[9] * m[2] * m[15] - m[9] * m[3] * m[14] - m[13] * m[2] * m[11] + m[13] * m[3] * m[10];
+  inv[5] = m[0] * m[10] * m[15] - m[0] * m[11] * m[14] - m[8] * m[2] * m[15] + m[8] * m[3] * m[14] + m[12] * m[2] * m[11] - m[12] * m[3] * m[10];
+  inv[9] = -m[0] * m[9] * m[15] + m[0] * m[11] * m[13] + m[8] * m[1] * m[15] - m[8] * m[3] * m[13] - m[12] * m[1] * m[11] + m[12] * m[3] * m[9];
+  inv[13] = m[0] * m[9] * m[14] - m[0] * m[10] * m[13] - m[8] * m[1] * m[14] + m[8] * m[2] * m[13] + m[12] * m[1] * m[10] - m[12] * m[2] * m[9];
+  inv[2] = m[1] * m[6] * m[15] - m[1] * m[7] * m[14] - m[5] * m[2] * m[15] + m[5] * m[3] * m[14] + m[13] * m[2] * m[7] - m[13] * m[3] * m[6];
+  inv[6] = -m[0] * m[6] * m[15] + m[0] * m[7] * m[14] + m[4] * m[2] * m[15] - m[4] * m[3] * m[14] - m[12] * m[2] * m[7] + m[12] * m[3] * m[6];
+  inv[10] = m[0] * m[5] * m[15] - m[0] * m[7] * m[13] - m[4] * m[1] * m[15] + m[4] * m[3] * m[13] + m[12] * m[1] * m[7] - m[12] * m[3] * m[5];
+  inv[14] = -m[0] * m[5] * m[14] + m[0] * m[6] * m[13] + m[4] * m[1] * m[14] - m[4] * m[2] * m[13] - m[12] * m[1] * m[6] + m[12] * m[2] * m[5];
+  inv[3] = -m[1] * m[6] * m[11] + m[1] * m[7] * m[10] + m[5] * m[2] * m[11] - m[5] * m[3] * m[10] - m[9] * m[2] * m[7] + m[9] * m[3] * m[6];
+  inv[7] = m[0] * m[6] * m[11] - m[0] * m[7] * m[10] - m[4] * m[2] * m[11] + m[4] * m[3] * m[10] + m[8] * m[2] * m[7] - m[8] * m[3] * m[6];
+  inv[11] = -m[0] * m[5] * m[11] + m[0] * m[7] * m[9] + m[4] * m[1] * m[11] - m[4] * m[3] * m[9] - m[8] * m[1] * m[7] + m[8] * m[3] * m[5];
+  inv[15] = m[0] * m[5] * m[10] - m[0] * m[6] * m[9] - m[4] * m[1] * m[9] + m[4] * m[2] * m[8] + m[8] * m[1] * m[6] - m[8] * m[2] * m[5];
+  let det = m[0] * inv[0] + m[1] * inv[4] + m[2] * inv[8] + m[3] * inv[12];
+  det = 1 / det;
+  return inv.map((v) => v * det);
+}
+const linear = (m, d) => [m[0] * d[0] + m[4] * d[1] + m[8] * d[2], m[1] * d[0] + m[5] * d[1] + m[9] * d[2], m[2] * d[0] + m[6] * d[1] + m[10] * d[2]];
+
+// ------------------------------------------------------------------ parametric surface helper
+/** A grid surface. fn(u, v) -> {p:[x,y,z], uv:[u,v]}; u wraps when wrapU (seam vertices duplicated for UVs). */
+function grid(nu, nv, fn, wrapU = false) {
+  const pos = [], uv = [], idx = [];
+  const cols = nu + 1;
+  for (let j = 0; j <= nv; j++) {
+    for (let i = 0; i <= nu; i++) {
+      const r = fn(i / nu, j / nv, i, j);
+      pos.push(...r.p); uv.push(...r.uv);
+    }
+  }
+  for (let j = 0; j < nv; j++) {
+    for (let i = 0; i < nu; i++) {
+      const a = j * cols + i, b = a + 1, c = a + cols, d = c + 1;
+      idx.push(a, c, b, b, c, d);
+    }
+  }
+  return { pos, uv, idx, wrapU, cols, rows: nv + 1 };
+}
+function merge(parts) {
+  const out = { pos: [], uv: [], idx: [] };
+  for (const p of parts) {
+    const base = out.pos.length / 3;
+    out.pos.push(...p.pos); out.uv.push(...p.uv);
+    for (const i of p.idx) out.idx.push(i + base);
+  }
+  return out;
+}
+function normalsOf(s) {
+  const n = new Float32Array(s.pos.length);
+  for (let t = 0; t < s.idx.length; t += 3) {
+    const [a, b, c] = [s.idx[t], s.idx[t + 1], s.idx[t + 2]];
+    const pa = s.pos.slice(a * 3, a * 3 + 3), pb = s.pos.slice(b * 3, b * 3 + 3), pc = s.pos.slice(c * 3, c * 3 + 3);
+    const fn = cross(sub(pb, pa), sub(pc, pa));
+    for (const k of [a, b, c]) { n[k * 3] += fn[0]; n[k * 3 + 1] += fn[1]; n[k * 3 + 2] += fn[2]; }
+  }
+  if (s.wrapU) { // weld the seam columns' normals
+    for (let j = 0; j < s.rows; j++) {
+      const a = (j * s.cols) * 3, b = (j * s.cols + s.cols - 1) * 3;
+      for (let k = 0; k < 3; k++) { const v = n[a + k] + n[b + k]; n[a + k] = v; n[b + k] = v; }
+    }
+  }
+  for (let i = 0; i < n.length; i += 3) { const l = Math.hypot(n[i], n[i + 1], n[i + 2]) || 1; n[i] /= l; n[i + 1] /= l; n[i + 2] /= l; }
+  return n;
+}
+function ellipsoid(c, r, nu = 24, nv = 16, uvScale = [1, 1]) {
+  const s = grid(nu, nv, (u, v) => {
+    const th = u * Math.PI * 2, ph = v * Math.PI;
+    return { p: [c[0] + r[0] * Math.sin(ph) * Math.sin(th), c[1] + r[1] * Math.cos(ph), c[2] + r[2] * Math.sin(ph) * Math.cos(th)], uv: [u * uvScale[0], v * uvScale[1]] };
+  }, true);
+  return s;
+}
+/** Tube along a polyline of centres with per-point radii (rx across, rz along-normal) and a stable frame. */
+function tube(path, radiusAt, up0, nu = 14, closed = false, uvRepeat = 1) {
+  const n = path.length;
+  const tang = path.map((p, i) => norm(sub(path[Math.min(n - 1, i + 1)], path[Math.max(0, i - 1)])));
+  let ref = up0;
+  const s = grid(nu, n - 1, (u, v, i, j) => {
+    const T = tang[j];
+    let N = norm(sub(ref, scl(T, dot(ref, T)))); if (!isFinite(N[0])) N = [0, 1, 0];
+    const B = norm(cross(T, N));
+    const [rx, rz] = radiusAt(j / (n - 1), j);
+    const th = u * Math.PI * 2;
+    const p = add(path[j], add(scl(B, Math.cos(th) * rx), scl(N, Math.sin(th) * rz)));
+    return { p, uv: [u, (j / (n - 1)) * uvRepeat] };
+  }, true);
+  return s;
+}
+function bezier(pts, t) {
+  let p = pts.map((q) => q.slice());
+  while (p.length > 1) { const q = []; for (let i = 0; i < p.length - 1; i++) q.push(add(scl(p[i], 1 - t), scl(p[i + 1], t))); p = q; }
+  return p[0];
+}
+

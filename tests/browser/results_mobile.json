@@ -1,0 +1,30 @@
+{
+ "results": [
+  {
+   "test": "backend: real index loaded",
+   "result": "PASS",
+   "detail": "{'status': 'ok', 'ready': True, 'chunks': 540, 'llm': 'none', 'embeddings': 'tfidf', 'last_indexed': None, 'last_error': None, 'data_mtime': None}"
+  },
+  {
+   "test": "tts: service up with the TEST-TONE provider only (not speech)",
+   "result": "PASS",
+   "detail": "[{'id': 'testtone', 'available': True, 'detail': 'test-only sine tone, not speech', 'languages': ['ar', 'en']}]"
+  },
+  {
+   "test": "responsive/mobile: gate has no horizontal overflow",
+   "result": "PASS",
+   "detail": "0"
+  },
+  {
+   "test": "responsive/mobile: stage + chat + composer + mic usable, no horizontal overflow",
+   "result": "PASS",
+   "detail": "(0, True)"
+  }
+ ],
+ "not_covered": [
+  "real speech audio (Arabic/English)",
+  "real microphone",
+  "real LLM",
+  "original character GLBs"
+ ]
+}
