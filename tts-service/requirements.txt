@@ -1,0 +1,5 @@
+fastapi>=0.110
+uvicorn>=0.29
+edge-tts>=7.0
+# Optional engines are external programs, not pip packages (see README.md):
+#   piper (local neural TTS, needs voice model files)   espeak-ng (small robotic fallback)
