@@ -1,0 +1,106 @@
+{
+ "clips": {
+  "awb": {
+   "durationMs": 8500,
+   "events": 136,
+   "activeFraction": 0.84,
+   "speakingFraction": 0.89,
+   "distinctVisemes": [
+    "CH",
+    "E",
+    "FF",
+    "I",
+    "O",
+    "PP",
+    "RR",
+    "SS",
+    "TH",
+    "U",
+    "aa"
+   ],
+   "peak": {
+    "U": 0.35,
+    "aa": 0.78,
+    "E": 0.78,
+    "I": 0.78,
+    "SS": 0.46,
+    "PP": 0.9,
+    "FF": 0.9,
+    "RR": 0.36,
+    "TH": 0.33,
+    "CH": 0.75,
+    "O": 0.49,
+    "DD": 0.24
+   },
+   "mouthAtRestAfterClip": true
+  },
+  "rms": {
+   "durationMs": 9440,
+   "events": 130,
+   "activeFraction": 0.86,
+   "speakingFraction": 0.9,
+   "distinctVisemes": [
+    "CH",
+    "E",
+    "FF",
+    "I",
+    "O",
+    "PP",
+    "RR",
+    "SS",
+    "TH",
+    "U",
+    "aa"
+   ],
+   "peak": {
+    "FF": 0.9,
+    "E": 0.78,
+    "aa": 0.78,
+    "PP": 0.9,
+    "TH": 0.54,
+    "CH": 0.78,
+    "I": 0.78,
+    "SS": 0.78,
+    "RR": 0.45,
+    "O": 0.78,
+    "U": 0.45
+   },
+   "mouthAtRestAfterClip": true
+  },
+  "slt": {
+   "durationMs": 8480,
+   "events": 125,
+   "activeFraction": 0.83,
+   "speakingFraction": 0.89,
+   "distinctVisemes": [
+    "CH",
+    "E",
+    "FF",
+    "I",
+    "O",
+    "PP",
+    "RR",
+    "SS",
+    "TH",
+    "U",
+    "aa"
+   ],
+   "peak": {
+    "E": 0.76,
+    "TH": 0.4,
+    "aa": 0.78,
+    "I": 0.78,
+    "CH": 0.78,
+    "U": 0.34,
+    "SS": 0.78,
+    "PP": 0.9,
+    "RR": 0.31,
+    "FF": 0.9,
+    "O": 0.68
+   },
+   "mouthAtRestAfterClip": true
+  }
+ },
+ "note": "synthetic English speech only; Arabic NOT tested",
+ "failed": []
+}
