@@ -1,0 +1,35 @@
+{
+  "services": {
+    "frontend": {
+      "root": "frontend",
+      "buildCommand": "npm run build",
+      "outputDirectory": "dist",
+      "rewrites": [
+        { "source": "/(.*)", "destination": "/index.html" }
+      ]
+    },
+    "backend": {
+      "root": "backend-zakera",
+      "entrypoint": "app:app",
+      "rewrites": [
+        { "source": "/api/zakera", "destination": "/" },
+        { "source": "/api/zakera/:path(.*)", "destination": "/:path" }
+      ]
+    },
+    "tts": {
+      "root": "tts-service",
+      "entrypoint": "app:app",
+      "rewrites": [
+        { "source": "/api/tts", "destination": "/" },
+        { "source": "/api/tts/:path(.*)", "destination": "/:path" }
+      ]
+    }
+  },
+  "rewrites": [
+    { "source": "/api/zakera", "destination": { "service": "backend" } },
+    { "source": "/api/zakera/(.*)", "destination": { "service": "backend" } },
+    { "source": "/api/tts", "destination": { "service": "tts" } },
+    { "source": "/api/tts/(.*)", "destination": { "service": "tts" } },
+    { "source": "/(.*)", "destination": { "service": "frontend" } }
+  ]
+}
